@@ -1,12 +1,14 @@
 """Evaluation metrics: success rate, failure breakdown, mode-balance score.
 
-Ported verbatim from the sibling diffusion-policy repo
-(``diffusion_policy_soarm/eval/metrics.py``); only the import path changes.
+Ported from the sibling diffusion-policy repo
+(``diffusion_policy_soarm/eval/metrics.py``); the metric definitions are
+identical so numbers are directly comparable across the sibling repos, and only
+the import path and the CLI entry point below differ.
 Aggregates the per-trial rows written by ``EvalHarness`` into the numbers and
 Markdown tables used in the README and the writeup:
 - Success rate per tier.
-- Failure category distribution (first-cause priority breakdown), as a fraction
-  of all trials in the tier.
+- Failure category distribution (first-cause priority breakdown), as a share of
+  the failed trials in the tier (sums to 100%).
 - Mode-balance score: |P(left) - 0.5| among successes -- lower is better, 0
   means a perfect 50/50 split matching the training data.
 - Mean wall-clock duration of successful episodes, per tier.
@@ -64,22 +66,30 @@ class EvalMetrics:
         return sum(r.success for r in trials) / len(trials)
 
     def failure_breakdown(self, tier: str) -> dict[str, float]:
-        """Per-category fraction of all trials in the tier (failures only have a
-        category; the fractions sum to 1 - success_rate)."""
-        trials = self._tier(tier)
-        if not trials:
-            return {}
-        n = len(trials)
+        """Per-category share of the failed trials in the tier.
+
+        The denominator is the number of categorised failures, not the number of
+        trials, so the fractions sum to 1 whatever the success rate is. A failed
+        trial with no category recorded is excluded from both sides of the ratio.
+        """
         counts: dict[str, int] = {}
-        for r in trials:
+        for r in self._tier(tier):
             if not r.success and r.failure_category is not None:
                 counts[r.failure_category.value] = counts.get(r.failure_category.value, 0) + 1
-        return {cat: c / n for cat, c in counts.items()}
+        n_failures = sum(counts.values())
+        if not n_failures:
+            return {}
+        return {cat: c / n_failures for cat, c in counts.items()}
 
-    def top_failures(self, tier: str, k: int = 2) -> list[tuple[str, float]]:
-        """The k most common failure categories in the tier, highest first."""
+    def top_failures(self, tier: str, k: int | None = None) -> list[tuple[str, float]]:
+        """Observed failure categories in the tier, most common first.
+
+        Categories with no occurrences are absent rather than listed at 0%. With
+        ``k`` set, only the k most common are returned; by default all of them
+        are, so the shares sum to 100%.
+        """
         items = sorted(self.failure_breakdown(tier).items(), key=lambda kv: kv[1], reverse=True)
-        return items[:k]
+        return items if k is None else items[:k]
 
     def mode_balance_score(self) -> float:
         """|P(left) - 0.5| among trials that recorded a cube choice (NaN if none)."""
@@ -128,8 +138,8 @@ class EvalMetrics:
             f"|P(left) - 0.5| = {score_str}"
         )
 
-        lines.append("\n### Failure breakdown (fraction of all trials)\n")
-        lines.append("| Tier | Category | Fraction |")
+        lines.append("\n### Failure breakdown (share of failed trials)\n")
+        lines.append("| Tier | Category | Share of failures |")
         lines.append("|---|---|---|")
         for tier in self.tiers():
             breakdown = sorted(
