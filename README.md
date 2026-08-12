@@ -117,6 +117,8 @@ trained only on sim data runs on the real arm with no adaptation:
 4. **Scripted expert**: IK state machine, picks left/right 50/50 (`sim/expert.py`, `sim/ik.py`).
 5. **Domain randomization**: lighting, colors, textures, object poses, wrist-camera pose, friction (`sim/randomization.py`).
 6. **Record**: run the expert under DR into a LeRobotDataset (`data/record.py`).
+   Step-by-step walkthrough of how the demos were recorded and how the expert trajectory
+   was chosen: [`RECORDING_SIM_DEMOS.md`](RECORDING_SIM_DEMOS.md).
 7. **Train ACT**: `scripts/train_act.sh`.
 8. **Deploy and score**: `python -m sim2real_soarm.soarm_eval.run` on the real arm.
 
