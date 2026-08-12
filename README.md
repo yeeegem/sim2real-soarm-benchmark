@@ -39,16 +39,16 @@ failures and successes as a share of all trials instead.
 
 | Failure mode | SmolVLA, 100 real demos (20 trials) | SmolVLA, 1000 sim + 3x100 real (30 trials) |
 |---|---|---|
-| grabbed nothing | 7 (88% of failures) | 4 (29% of failures) |
+| grabbed nothing | 8 (100% of failures) | 4 (29% of failures) |
 | grasp slip | 0 | 9 (64% of failures) |
-| grasped wrong object | 1 (12% of failures) | 0 |
 | collision / unsafe | 0 | 1 (7% of failures) |
 | **total failures** | **8/20 (40% of trials)** | **14/30 (47% of trials)** |
 | **success** | **12/20 (60% of trials)** | **16/30 (53% of trials)** |
 
-Per trial, co-training cuts *grabbed nothing* from 7/20 (35%) to 4/30 (13%) — the arm reaches and
-closes on the cube far more often — but the dominant failure shifts to *grasp slip*, from 0/20 to
-9/30 (30% of trials, and 64% of this run's failures): the sim demonstrations use a weld-grasp
+The real-only run fails exactly one way: **every** one of its 8 failures is the gripper closing on
+empty space. Per trial, co-training cuts *grabbed nothing* from 8/20 (40%) to 4/30 (13%) — the arm
+reaches and closes on the cube far more often — but the dominant failure shifts to *grasp slip*, from
+0/20 to 9/30 (30% of trials, and 64% of this run's failures): the sim demonstrations use a weld-grasp
 abstraction and never teach robust frictional grasping, so the co-trained policy inherits precise
 reaching but a less stable physical grip.
 
