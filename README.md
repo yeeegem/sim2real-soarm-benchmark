@@ -32,22 +32,25 @@ cube. Both real-data policies reached ~60% but collapsed to the right cube.
 
 ### Failure modes: real-only vs sim+real co-training
 
-Operator-scored failure breakdown on the real arm (counts, with share of all trials in that run).
-Trial counts differ between the two runs.
+Operator-scored failure breakdown on the real arm. Each category is a count, with its share of that
+run's *failed* trials in parentheses, so the category rows sum to 100% — the same convention as the
+two sibling repos and as `tables.md`. The trial counts differ (20 vs 30), so the bottom two rows give
+failures and successes as a share of all trials instead.
 
 | Failure mode | SmolVLA, 100 real demos (20 trials) | SmolVLA, 1000 sim + 3x100 real (30 trials) |
 |---|---|---|
-| grabbed nothing | 7 (35%) | 4 (13%) |
-| grasp slip | 0 | 9 (30%) |
-| grasped wrong object | 1 (5%) | 0 |
-| collision / unsafe | 0 | 1 (3%) |
-| **total failures** | **8/20 (40%)** | **14/30 (47%)** |
-| **success** | **12/20 (60%)** | **16/30 (53%)** |
+| grabbed nothing | 8 (100% of failures) | 4 (29% of failures) |
+| grasp slip | 0 | 9 (64% of failures) |
+| collision / unsafe | 0 | 1 (7% of failures) |
+| **total failures** | **8/20 (40% of trials)** | **14/30 (47% of trials)** |
+| **success** | **12/20 (60% of trials)** | **16/30 (53% of trials)** |
 
-Co-training cuts *grabbed nothing* from 35% to 13% (the arm reaches and closes on the cube far more
-often), but the dominant failure shifts to *grasp slip* (0% to 30%): the sim demonstrations use a
-weld-grasp abstraction and never teach robust frictional grasping, so the co-trained policy inherits
-precise reaching but a less stable physical grip.
+The real-only run fails exactly one way: **every** one of its 8 failures is the gripper closing on
+empty space. Per trial, co-training cuts *grabbed nothing* from 8/20 (40%) to 4/30 (13%) — the arm
+reaches and closes on the cube far more often — but the dominant failure shifts to *grasp slip*, from
+0/20 to 9/30 (30% of trials, and 64% of this run's failures): the sim demonstrations use a weld-grasp
+abstraction and never teach robust frictional grasping, so the co-trained policy inherits precise
+reaching but a less stable physical grip.
 
 ### If grasp slips counted as successes
 
@@ -174,8 +177,10 @@ Aggregate a run's CSV into summary tables:
 uv run python -m sim2real_soarm.soarm_eval.metrics runs/act_sim/eval/results.csv
 ```
 
-This writes `metrics.json` and `tables.md` (success rate, mean success time, failure breakdown, and
-the left/right mode-balance score) next to the CSV.
+This writes `metrics.json` and `tables.md` next to the CSV: success rate and mean success time per
+tier, the left/right mode-balance score, and the failure breakdown as a share of failed trials — the
+same definitions as the sibling `multimodal-manipulation-benchmark` and `smolvla-soarm-benchmark`
+repos, so the numbers in all three READMEs mean the same thing.
 
 ## Notes on the sim grasp
 
